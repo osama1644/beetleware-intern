@@ -3,19 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Todo App</title>
+
+    <link rel="stylesheet" href="style.css" />
   </head>
+
   <body>
-    <input type="search" id="inp" />
-    <div style="display: flex; gap: 5ppx; align-items: center;">
-      <p>default :</p>
-      <span class="def"></span>
+    <div class="container">
+      <h1 class="title">Todo App</h1>
+
+      <div id="loader" class="loader hidden">Loading...</div>
+
+      <div class="input-area">
+        <input id="todoInput" type="text" placeholder="Add new todo..." />
+        <button id="addBtn">Add</button>
+      </div>
+
+      <ul id="todoList">
+        <li>hello world</li>
+      </ul>
     </div>
-    <div style="display: flex; gap: 5ppx">
-      <p>debouncing :</p>
-      <span class="debounce"></span>
-    </div>
-    
-    <script src="main.js"></script>
+
+    <script src="main.js" type="module"></script>
   </body>
 </html>
