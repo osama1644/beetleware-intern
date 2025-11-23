@@ -1,86 +1,92 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-// type interface ======> معناه ان تايب سكريت بتقدر تحدد نوع المتغير من غير ما نكتب النوع
-let a = 15; // ====> كدا هي عرفت ان النوع دا number
-// #################################################
-// Union Types ===> عني المتغير ينفع ياخد أكتر من نوع
-let value;
-value = "Osama";
-value = 100;
-value = true; // غلط مينفعش
-let user = {
-    name: "Osama",
-    salary: 5000,
+// interface ===== > زي عقد بيحدد شكل object ,class
+// وبيحدد الخصائص المطلوبه والانواع
+let u1 = "Admin";
+let u2 = { name: "Ossama" }; /// true => عادي مكتبش age
+u2.name = "Ahmed"; /// false مينفعش اغير ال name
+// ##########################################3
+// ##########################################3
+// ##########################################3
+// generic ======> طريقه لجعل الانواع مرنه وقابله لاعاده الاستخدام (reusable)
+function identity(value) {
+    return value;
+}
+const num = identity(42); // T = number
+const str = identity("Osama"); // T = string
+console.log(num); // 42
+console.log(str); // "Osama"
+const update = {
+    price: 500,
 };
-let Role;
-Role = "Admin";
-// #####################################3
-// Narrowing ==>هو إن TypeScript يحدد النوع الفعلي للمتغير بعد شرط زي typeof أو in أو instanceof، بحيث أقدر أتعامل معاه بأمان
-// type of ===>
-function print(v) {
-    if (typeof v === "string") {
-        // هنا TypeScript فهم إنه string
-        console.log(v.toUpperCase());
-    }
-    else {
-        // وهنا فهم إنه number
-        console.log(v.toFixed(2));
-    }
-}
-// instance of => تستخدم مع classes
-class User {
-}
-class Admin {
-}
-function checkRole(role) {
-    if (role instanceof Admin) {
-        console.log("Admin role");
-    }
-    else {
-        console.log("User role");
-    }
-}
-function move(animal) {
-    if ("swim" in animal) {
-        return animal.swim();
-    }
-    else {
-        return animal.fly();
-    }
-}
-const bird = {
-    fly() {
-        return `this bird can fly`;
-    },
+console.log(update);
+const preview = {
+    id: 1,
+    name: "Laptop",
+    // price: 1500,    // مش مسموح لأنه مش جزء من ProductPreview
 };
-console.log(move(bird));
-// #################################################
-// enums ===> طريقه بنعرف بيها مجموعه من المتغيرات تحت اسم واحد
-var Levels;
-(function (Levels) {
-    Levels[Levels["easy"] = 15] = "easy";
-    Levels[Levels["med"] = 10] = "med";
-    Levels[Levels["hard"] = 5] = "hard";
-})(Levels || (Levels = {}));
-function getSeconds(lvl) {
-    if (lvl === Levels.easy) {
-        console.log(Levels.easy);
-    }
-    else {
-        console.log("first");
-    }
+console.log(preview);
+// كل منتج ليه سعر
+const productPrices = {
+    Laptop: 1500,
+    Phone: 800,
+    Tablet: 1200,
+};
+console.log(productPrices);
+// { Laptop: 1500, Phone: 800, Tablet: 1200 }
+// ################################################################################
+// ################################################################################
+// ################################################################################
+// ################################################################################
+// examples ==========>
+function addToArray(arr, item) {
+    return [...arr, item];
 }
-getSeconds(Levels.med);
-// Examples =====>
-function sum(a, b) {
-    return a + b;
+addToArray([1, 2], 3);
+addToArray(["a", "b"], "c");
+// ==============================================================
+function mergeObjects(obj1, obj2) {
+    return { ...obj1, ...obj2 };
 }
-function greet(name) {
-    return `Hello, ${name}!`;
+const objA = { id: 1 };
+const objB = { name: "Osama" };
+console.log(mergeObjects(objA, objB));
+// { id: 1, name: "Osama" }
+// ==========================================================
+function createArray(length, value) {
+    let result = [];
+    result = Array(length).fill(value);
+    return result;
 }
-function findMax(numbers) {
-    if (numbers.length === 0)
-        return null;
-    return Math.max(...numbers);
+let arrayStrings = createArray(10, "hello");
+let arrayNumbers = createArray(15, 100);
+console.log(arrayStrings);
+console.log(arrayNumbers);
+// ===================================================================
+function reverseArray(arr) {
+    return arr.slice().reverse();
 }
+let nums = reverseArray([1, 2, 3, 4]);
+let words = reverseArray(["hello", "world"]);
+console.log(nums); // [4, 3, 2, 1]
+console.log(words); // ["world", "hello"]
+// ==============================================================
+function makePair(first, second) {
+    return [first, second];
+}
+let pair1 = makePair(1, "one");
+let pair2 = makePair(true, "yes");
+console.log(pair1); // [1, "one"]
+console.log(pair2); // [true, "yes"]
+// ======================================
+function safeMap(arr, fun) {
+    return arr.map(fun);
+}
+let arr1 = [1, 2, 3, 4, 5];
+const strings = safeMap(arr1, (n) => `the num is ${n}`);
+console.log(strings);
+function safeFilter(arr1, callback) {
+    return arr1.filter(callback);
+}
+const results = safeFilter(["Ossama", "Ahmed", "Omar"], (ele) => ele.startsWith("O"));
+console.log(results);
+export {};
 //# sourceMappingURL=index.js.map

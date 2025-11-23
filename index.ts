@@ -1,121 +1,170 @@
-// type interface ======> معناه ان تايب سكريت بتقدر تحدد نوع المتغير من غير ما نكتب النوع
-let a = 15; // ====> كدا هي عرفت ان النوع دا number
+// interface ===== > زي عقد بيحدد شكل object ,class
+// وبيحدد الخصائص المطلوبه والانواع
 
-// #################################################
-// Union Types ===> عني المتغير ينفع ياخد أكتر من نوع
-let value: string | number;
-
-value = "Osama";
-value = 100;
-value = true; // غلط مينفعش
-
-// #####################################################
-// Intersection Types ====> معناه ان ان يكون عندي اكتر من type
-// واعمل type جدبد يحتوي ع الاتنين
-type Person = {
+// ###########
+// الفرق بين interface , type Alias ===>
+// interface ممكن نفتحه ونضيف عليه propert جديده
+interface Person {
   name: string;
+}
+interface Person {
+  age: number;
+}
+// انما ال type Alias مينفعش فيه الخاصيه دي
+// type Alias ==>ممكن استخدمه مع premitive values
+// بينما ال interface ميتفعش
+type User = "Admin" | "User";
+let u1: User = "Admin";
+
+// ##########################################
+// ##########################################
+// ##########################################
+
+// optional= ===> هي اني اخلي ال property دي اكتبها او لا
+// readonly ===> اني اخلي ال property مينفعش اعدل عليها
+
+type User2 = {
+  readonly name: string; // readonly
+  age?: number; // optional property
+};
+let u2: User2 = { name: "Ossama" }; /// true => عادي مكتبش age
+
+u2.name = "Ahmed"; /// false مينفعش اغير ال name
+
+// ##########################################3
+// ##########################################3
+// ##########################################3
+// generic ======> طريقه لجعل الانواع مرنه وقابله لاعاده الاستخدام (reusable)
+
+function identity<T>(value: T): T {
+  return value;
+}
+
+const num = identity<number>(42); // T = number
+const str = identity<string>("Osama"); // T = string
+
+console.log(num); // 42
+console.log(str); // "Osama"
+
+// ###################################33
+// utility Types =====>
+// 1====> partial===>طريقه بستخدمها عشان اخلي كل ال property
+// الي موجوده تبقا optional
+interface Product {
+  name: string;
+  price: number;
+  inStock: boolean;
+}
+
+const update: Partial<Product> = {
+  price: 500,
 };
 
-type Employee = {
-  salary: number;
+console.log(update);
+
+// 2========> pick ====> طريقه بتخلينه اختار propertyمعينه من type
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  inStock: boolean;
+}
+
+// Pick بيختار خصائص معينة بس من الـ interface
+type ProductPreview = Pick<Product, "id" | "name">;
+
+const preview: ProductPreview = {
+  id: 1,
+  name: "Laptop",
+  // price: 1500,    // مش مسموح لأنه مش جزء من ProductPreview
 };
 
-type FullInfo = Person & Employee;
+console.log(preview);
+// { id: 1, name: "Laptop" }
 
-let user: FullInfo = {
-  name: "Osama",
-  salary: 5000,
+// 3======> record===> طريقه بتخليني انشا اوبجكت ب keys معينه وليها نوع معين
+type ProductName = "Laptop" | "Phone" | "Tablet";
+
+// كل منتج ليه سعر
+const productPrices: Record<ProductName, number> = {
+  Laptop: 1500,
+  Phone: 800,
+  Tablet: 1200,
 };
 
-// #############################################
-// Literal Types ====>Literal Types هو نوع في TypeScript بيسمح لك تحدد قيمة ثابتة ومحددة جدًا للمتغير
+console.log(productPrices);
+// { Laptop: 1500, Phone: 800, Tablet: 1200 }
+// ################################################################################
+// ################################################################################
+// ################################################################################
+// ################################################################################
 
-type Person1 = {
-  name: "Ossama";
-  age: 26;
-};
-
-let Role: "Admin" | "User";
-Role = "Admin";
-
-// #####################################3
-
-// Narrowing ==>هو إن TypeScript يحدد النوع الفعلي للمتغير بعد شرط زي typeof أو in أو instanceof، بحيث أقدر أتعامل معاه بأمان
-
-// type of ===>
-function print(v: string | number) {
-  if (typeof v === "string") {
-    // هنا TypeScript فهم إنه string
-    console.log(v.toUpperCase());
-  } else {
-    // وهنا فهم إنه number
-    console.log(v.toFixed(2));
-  }
+// examples ==========>
+function addToArray<T>(arr: T[], item: T): T[] {
+  return [...arr, item];
 }
 
-// instance of => تستخدم مع classes
-class User {}
-class Admin {}
+addToArray<number>([1, 2], 3);
+addToArray<string>(["a", "b"], "c");
 
-function checkRole(role: User | Admin) {
-  if (role instanceof Admin) {
-    console.log("Admin role");
-  } else {
-    console.log("User role");
-  }
+// ==============================================================
+function mergeObjects<T, U>(obj1: T, obj2: U): T & U {
+  return { ...obj1, ...obj2 };
 }
 
-// in === > with objects
-type Fish = { swim: () => string };
-type Bird = { fly: () => string };
-
-function move(animal: Fish | Bird) {
-  if ("swim" in animal) {
-    return animal.swim();
-  } else {
-    return animal.fly();
-  }
+const objA = { id: 1 };
+const objB = { name: "Osama" };
+console.log(mergeObjects(objA, objB));
+// { id: 1, name: "Osama" }
+// ==========================================================
+function createArray<T>(length: number, value: T): Array<T> {
+  let result: T[] = [];
+  result = Array(length).fill(value);
+  return result;
 }
 
-const bird: Bird = {
-  fly() {
-    return `this bird can fly`;
-  },
-};
+let arrayStrings = createArray<string>(10, "hello");
+let arrayNumbers = createArray<number>(15, 100);
 
-console.log(move(bird));
+console.log(arrayStrings);
+console.log(arrayNumbers);
 
-// #################################################
-// enums ===> طريقه بنعرف بيها مجموعه من المتغيرات تحت اسم واحد
-
-enum Levels {
-  easy = 15,
-  med = 10,
-  hard = 5,
-}
-function getSeconds(lvl: Levels) {
-  if (lvl === Levels.easy) {
-    console.log(Levels.easy);
-  } else {
-    console.log("first");
-  }
-}
-getSeconds(Levels.med);
-
-// Examples =====>
-
-
-function sum(a: number, b: number): number {
-  return a + b;
+// ===================================================================
+function reverseArray<T>(arr: T[]): T[] {
+  return arr.slice().reverse();
 }
 
+let nums = reverseArray<number>([1, 2, 3, 4]);
+let words = reverseArray<string>(["hello", "world"]);
 
-function greet(name: string): string {
-  return `Hello, ${name}!`;
+console.log(nums); // [4, 3, 2, 1]
+console.log(words); // ["world", "hello"]
+
+// ==============================================================
+function makePair<T, U>(first: T, second: U): [T, U] {
+  return [first, second];
 }
 
-function findMax(numbers: number[]): number | null {
-  if (numbers.length === 0) return null;
-  return Math.max(...numbers);
+let pair1 = makePair<number, string>(1, "one");
+let pair2 = makePair<boolean, string>(true, "yes");
+
+console.log(pair1); // [1, "one"]
+console.log(pair2); // [true, "yes"]
+
+// ======================================
+function safeMap<T, U>(arr: T[], fun: (item: T) => U): U[] {
+  return arr.map(fun);
 }
 
+let arr1 = [1, 2, 3, 4, 5];
+const strings = safeMap<number, string>(arr1, (n) => `the num is ${n}`);
+console.log(strings);
+
+function safeFilter<T>(arr1: T[], callback: (item: T) => boolean): T[] {
+  return arr1.filter(callback);
+}
+
+const results = safeFilter<string>(["Ossama", "Ahmed", "Omar"], (ele) =>
+  ele.startsWith("O")
+);
+console.log(results)
